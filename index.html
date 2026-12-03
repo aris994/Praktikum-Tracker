@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Praktikum &amp; Job Dashboard</title>
+    <style>
+      :root { font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+      h1 { font-size: 1.9rem; margin: 0 0 4px; }
+      h2 { font-size: 1.25rem; margin: 18px 0 4px; }
+      .sub { color: #64748b; font-size: .9rem; margin-bottom: 20px; }
+      .nav { display: flex; gap: 4px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+      .nav button { border: 0; padding: 8px 16px; border-radius: 7px; background: transparent; font: inherit; font-size: .9rem; cursor: pointer; color: #475569; }
+      .nav button.on { background: #0f172a; color: #fff; }
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+      select, input, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font: inherit; font-size: .9rem; }
+      input[type=text] { width: 240px; }
+      .tabs { display: inline-flex; gap: 4px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 4px; }
+      .tabs button { border: 0; padding: 7px 13px; border-radius: 7px; background: transparent; font: inherit; font-size: .85rem; cursor: pointer; color: #475569; }
+      .tabs button.on { background: #0f172a; color: #fff; }
+      .count { color: #64748b; font-size: .85rem; }
+      .btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+      .btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+      .ddot { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 600; color: #fff; background: #64748b; }
+      .ddot.hot { background: #dc2626; } .ddot.warm { background: #ea580c; } .ddot.over { background: #7f1d1d; } .ddot.cool { background: #475569; }
+      .heart.note { font-size: .8rem; }
+      .modalback { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: flex-start; justify-content: center; padding: 5vh 16px; z-index: 50; overflow-y: auto; }
+      .modal { background: #fff; border-radius: 14px; max-width: 640px; width: 100%; padding: 22px 24px; box-shadow: 0 20px 50px rgba(15,23,42,.25); }
+      .modal h3 { margin: 0 0 2px; font-size: 1.15rem; }
+      .modal .row { display: flex; gap: 8px; align-items: baseline; }
+      .modal .lbl { color: #64748b; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 3px; }
+      .modal .val { font-size: .95rem; }
+      .card.clickable:hover { border-color: #94a3b8; }
+      .top3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 22px; }
+      .top3 .card { background: linear-gradient(135deg, #fffbeb, #fff); border-color: #fde68a; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+      .row-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .row-head a { font-weight: 600; color: #0f172a; text-decoration: none; }
+      .row-head a:hover { text-decoration: underline; }
+      .badge { font-size: .7rem; border: 1px solid #e2e8f0; border-radius: 999px; padding: 2px 9px; color: #475569; background: #f8fafc; }
+      .badge.manual { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+      .loc { color: #94a3b8; font-size: .75rem; }
+      .role { color: #334155; font-size: .9rem; margin: 4px 0; }
+      .meta { color: #64748b; font-size: .78rem; }
+      .meta i { color: #94a3b8; font-size: .7rem; }
+      .card-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+      .grow { flex: 1; min-width: 260px; }
+      .statusbox { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+      .stage { border: 0; border-radius: 999px; padding: 5px 13px; font: inherit; font-size: .75rem; font-weight: 500; cursor: pointer; }
+      .stage.s0 { background: #f1f5f9; color: #374151; }
+      .stage.s1 { background: #dbeafe; color: #1d4ed8; }
+      .stage.s2 { background: #fef3c7; color: #92400e; }
+      .stage.s3 { background: #ede9fe; color: #6d28d9; }
+      .stage.s4 { background: #d1fae5; color: #047857; }
+      .stage.s5 { background: #fee2e2; color: #b91c1c; }
+      .stage.s6 { background: #e5e7eb; color: #6b7280; }
+      .heart { background: none; border: 0; cursor: pointer; padding: 2px; line-height: 0; }
+      .heart svg { stroke: #cbd5e1; fill: none; }
+      .heart.on svg { stroke: #f43f5e; fill: #f43f5e; }
+      .mini { display: flex; gap: 6px; align-items: center; }
+      .mini select { font-size: .7rem; padding: 2px 4px; width: auto; }
+      .age { font-size: .68rem; color: #94a3b8; }
+      .form { background: #eff6ff66; border: 1px solid #bfdbfe; }
+      .form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+      label.fl { display: block; font-size: .72rem; color: #64748b; margin-bottom: 3px; }
+      .empty { color: #64748b; }
+      /* CV */
+      .cvsec { margin-bottom: 14px; }
+      .cvsec .lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
+      .cvsec .val { font-size: .88rem; color: #1e293b; white-space: pre-wrap; }
+      .cvsec textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .8rem; }
+      .info { background: #f8fafc; border: 1px solid #e2e8f0; font-size: .8rem; color: #334155; }
+      .info ul { margin: 6px 0 0; padding-left: 20px; }
+      .close { margin-left: auto; background: none; border: 0; cursor: pointer; color: #94a3b8; font-size: 1rem; }
+      @media print { .nav, .controls, .tabs, .noprint { display: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+    // ---- Dataset (synced 26 Nov 2026 from the master React dashboard) ----
+    let D = [];
+
+    const REGIONS = ["All","Bonn/Rheinland","Germany","EU","France","Italy","International"];
+    const SECTORS = ["All","Parties & Politicians","Government & Public Administration","International Organizations","Think Tanks & Political Consulting","Foundations & NGOs","Media & Journalism"];
+    const TYPES = ["Praktikum","Traineeship","Volunteering","Part time work","Full time work","Certificate","Other / Sonstiges"];
+    let SOURCES = [];
+    let TOP3 = [];
+    let META = {};
+    const CYCLE = ["Not started","Interested","Preparing application","Applied","Interview","Rejected","Expired"];
+    // Curated deadline map (inst+role keys). "~" dates are verified cycle estimates, confirmed at monthly updates.
+    let DUE = {};
+    const dueOf = (r) => DUE[key(r)];
+    const daysTo = (iso) => Math.ceil((new Date(iso + "T23:59:59") - Date.now()) / 864e5);
+    const dueBadge = (d) => { const n = daysTo(d[0]); const cls = n < 0 ? "over" : n <= 7 ? "hot" : n <= 30 ? "warm" : "cool"; const label = n < 0 ? Math.abs(n) + "d overdue" : n <= 1 ? "now" : "in " + n + "d"; return `<span class="ddot ${cls}">${label}</span>`; };
+    const SECTIONS = [["header","Header (name, contact)"],["profile","Profile"],["education","Education"],["experience","Work experience"],["skills","Skills"],["languages","Languages"],["engagement","Engagement / Volunteering"]];
+    const INITIAL_CV = {
+      header: "Aris Labadie\nBonn, Germany\nemail@example.com",
+      profile: "[Profile / Kurzprofil — 3–4 sentences: degree, focus areas, languages, what you're looking for]",
+      education: "[Education]\n[Since 2025] University of Bonn — B.A. History (main), minor Political Science\n[Previous] ...",
+      experience: "[Work experience]\n[Month YYYY – Month YYYY] Role — Organisation, City\n· [Key achievement / responsibility]\n· [Key achievement / responsibility]",
+      skills: "[Skills & tools: research methods, Office/Adobe, CMS, data tools, ...]",
+      languages: "German · French · Italian · English [levels]",
+      engagement: "[Engagement / Volunteering: BIMUN 2026, student politics, ...]",
+    };
+
+    // ---- State (persists in localStorage, so statuses/favorites/CV survive reloads) ----
+    const LS = "praktikum-job-v2";
+    let S = { status: {}, favorites: {}, region: "All", sector: "All", type: "All", lang: "All", q: "", view: "All", page: "home", custom: [], cv: INITIAL_CV, editCv: false, showAdd: false, scan: {}, notes: {}, noteOpen: null, detail: null };
+    try { const saved = JSON.parse(localStorage.getItem(LS) || "{}"); S = Object.assign(S, saved, { showAdd: false }); } catch (e) {}
+    const save = () => { try { localStorage.setItem(LS, JSON.stringify({ status: S.status, favorites: S.favorites, custom: S.custom, cv: S.cv, scan: S.scan, notes: S.notes })); } catch (e) {} };
+    const rows = () => [...D.map(r => ({ inst: r[0], role: r[1], sector: r[2], type: r[3], loc: r[4], region: r[5], lang: r[6], rhythm: r[7], url: r[8], req: r[9] })), ...S.custom];
+    const key = (r) => r.inst + r.role;
+    const stageOf = (r) => (S.status[key(r)] && S.status[key(r)].stage) || "Not started";
+    const fmtAge = (t) => { const d = Math.floor((Date.now() - t) / 864e5); return d === 0 ? "today" : d + "d ago"; };
+    const esc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+    function filtered() {
+      const list = rows().filter(r => {
+        if (S.region !== "All" && r.region !== S.region) return false;
+        if (S.sector !== "All" && r.sector !== S.sector) return false;
+        if (S.type !== "All" && r.type !== S.type) return false;
+        if (S.lang !== "All" && r.lang !== S.lang) return false;
+        if (S.q && !(r.inst + " " + r.role + " " + r.loc).toLowerCase().includes(S.q.toLowerCase())) return false;
+        if (S.view === "My pipeline" && stageOf(r) === "Not started") return false;
+        if (S.view === "Favorites" && !S.favorites[key(r)]) return false;
+        return true;
+      });
+      if (S.view === "My pipeline") list.sort((a, b) => {
+        const sa = CYCLE.indexOf(stageOf(a)), sb = CYCLE.indexOf(stageOf(b));
+        if (sa !== sb) return sa - sb;
+        return ((S.status[key(b)] || {}).at || 0) - ((S.status[key(a)] || {}).at || 0);
+      });
+      return list;
+    }
+
+    const heartSvg = '<svg width="17" height="17" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    const clipSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="10.5" height="17" rx="2"/><rect x="7" y="2" width="4.5" height="4.5" rx="1"/><path d="M6.5 10.5h5M6.5 14h5"/><g transform="translate(12.4 10.6) scale(0.44)" fill="#f43f5e" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></g></svg>';
+
+    function cardHTML(r) {
+      const k = key(r), s = stageOf(r), idx = CYCLE.indexOf(s), fav = !!S.favorites[k], st = (S.status[k] || {}).at;
+      return `<div class="card clickable" data-open="${esc(k)}" style="cursor:pointer"><div class="card-body">
+        <div class="grow">
+          <div class="row-head">
+            <a href="${esc(r.url)}" target="_blank" rel="noreferrer">${esc(r.inst)}</a>
+            <span class="badge">${esc(r.sector)}</span><span class="badge">${esc(r.type)}</span>
+            ${r.manual ? '<span class="badge manual" title="Added manually — ask Vibe in chat to review & sync it permanently">manual*</span>' : ""}
+            <span class="loc">${esc(r.loc)} · ${esc(r.region)}</span>
+          </div>
+          <div class="role">${esc(r.role)}</div>
+          <div class="meta">🗓 ${esc(r.rhythm)} · 🗣 ${esc(r.lang)} · ${esc(r.req)}</div>
+        </div>
+        <button class="heart${fav ? " on" : ""}" data-fav="${esc(k)}" title="${fav ? "Remove from favorites" : "Add to favorites"}" aria-label="Toggle favorite">${heartSvg}</button>
+        <button class="heart note${S.notes[k] ? " on" : ""}" data-note="${esc(k)}" title="Notes" aria-label="Toggle note">📝</button>
+        <div class="statusbox">
+          <button class="stage s${idx}" data-next="${esc(k)}" title="Click to advance status, or use ▾ to set any stage directly">${esc(s)} ▸</button>
+          ${S.status[k] ? `<div class="mini"><select data-set="${esc(k)}"><option value="">▾</option>${CYCLE.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select><span class="age" title="${esc(new Date(S.status[k].at).toLocaleString())}">↻ ${fmtAge(S.status[k].at)}</span></div>` : ""}
+        </div>
+        ${S.noteOpen === k ? `<div style="grid-column:1/-1"><textarea data-noteval="${esc(k)}" rows="2" placeholder="Your notes: contacts, deadlines, todos…" style="width:100%">${esc(S.notes[k] || "")}</textarea></div>` : (S.notes[k] ? `<div class="meta" style="grid-column:1/-1">📝 ${esc(S.notes[k])}</div>` : "")}
+      </div></div>`;
+    }
+
+    function addFormHTML() {
+      const opts = (a, sel) => a.map(o => `<option${o === sel ? " selected" : ""}>${esc(o)}</option>`).join("");
+      return `<div class="card form noprint">
+        <div class="row-head"><b>➕ Add opportunity by link</b><button class="close" data-close="1">✕</button></div>
+        <div class="grid">
+          <div style="grid-column: 1 / -1"><label class="fl">Link to the opportunity page *</label><input type="text" id="f-url" placeholder="https://…" style="width:100%"></div>
+          <div><label class="fl">Institution *</label><input type="text" id="f-inst"></div>
+          <div><label class="fl">Role / programme *</label><input type="text" id="f-role"></div>
+          <div><label class="fl">Location (e.g. Paris)</label><input type="text" id="f-loc"></div>
+          <div><label class="fl">Sector</label><select id="f-sector">${opts(SECTORS.slice(1), "Government & Public Administration")}</select></div>
+          <div><label class="fl">Type</label><select id="f-type">${opts(TYPES, "Praktikum")}</select></div>
+          <div><label class="fl">Region</label><select id="f-region">${opts(REGIONS.slice(1), "Bonn/Rheinland")}</select></div>
+          <div><label class="fl">Languages (e.g. FR/EN)</label><input type="text" id="f-lang"></div>
+          <div><label class="fl">Deadline rhythm (e.g. Rolling)</label><input type="text" id="f-rhythm" value="Rolling"></div>
+          <div style="grid-column: 1 / -1"><label class="fl">Requirements (short)</label><input type="text" id="f-req" style="width:100%"></div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn dark" data-add="1">Add to list</button>
+          <button class="btn" data-extract="1">🤖 Extract via Vibe (paste link in chat)</button>
+          <button class="btn" data-reset="1">Reset</button>
+        </div>
+      </div>`;
+    }
+
+    function opportunitiesHTML() {
+      const list = filtered(), all = rows(), favN = all.filter(r => S.favorites[key(r)]).length;
+      const top = TOP3.filter(t => all.some(r => key(r) === t.key)).map(t => {
+        const r = all.find(x => key(x) === t.key);
+        return `<div class="card"><div class="row-head"><span>⭐</span><a href="${esc(r.url)}" target="_blank" rel="noreferrer">${esc(r.inst)}</a><span class="badge">${esc(r.sector)}</span><span class="badge">${esc(r.type)}</span></div>
+          <div class="role">${esc(r.role)}</div>
+          <div class="meta">🗓 ${esc(r.rhythm)} · 📍 ${esc(r.loc)}</div>
+          <div class="meta"><i>${esc(t.reason)}</i></div></div>`;
+      }).join("");
+      const cards = list.map(cardHTML).join("");
+      const empty = list.length === 0 ? `<p class="empty">${S.view === "Favorites" ? "No Favorites yet — click the heart on any opportunity to add it to your list." : "No matches. Reset the filters or ask Vibe to find more."}</p>` : "";
+      return `
+        <h2>⭐ Top Opportunities</h2>
+        <p class="sub" style="margin-bottom:8px">The 3 opportunities with the highest potential right now — curated by the site.</p>
+        <div class="top3">${top}</div>
+        <div class="controls noprint">
+          <div class="tabs">
+            <button data-view="All" class="${S.view === "All" ? "on" : ""}">All (${all.length})</button>
+            <button data-view="Favorites" class="${S.view === "Favorites" ? "on" : ""}">${clipSvg} Favorites (${favN})</button>
+            <button data-view="My pipeline" class="${S.view === "My pipeline" ? "on" : ""}">My pipeline</button>
+          </div>
+          <input type="text" id="q" placeholder="Search institution, role, city…" value="${esc(S.q)}">
+          <select id="region">${REGIONS.map(o => `<option${o === S.region ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>
+          <select id="sector">${SECTORS.map(o => `<option${o === S.sector ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>
+          <select id="type">${["All", ...TYPES].map(o => `<option${o === S.type ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>
+          <select id="lang">${["All", ...[...new Set(rows().map(r => r.lang))].sort()].map(o => `<option${o === S.lang ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>
+          <button class="btn" data-toggleadd="1">➕ Add by link</button>
+          <span class="count">${list.length} shown${S.custom.length ? ` · ${S.custom.length} added` : ""}</span>
+        </div>
+        ${S.showAdd ? addFormHTML() : ""}
+        ${cards}${empty}`;
+    }
+
+    function personalHTML() {
+      const cv = S.cv, editing = S.editCv;
+      const secs = SECTIONS.map(([k, label]) => editing
+        ? `<div class="cvsec noprint"><div class="lbl">${esc(label)}</div><textarea rows="${k === "profile" || k === "header" ? 2 : 5}" data-cv="${k}" style="width:100%">${esc(cv[k])}</textarea></div>`
+        : `<div class="cvsec"><div class="lbl">${esc(label.split(" (")[0])}</div><div class="val">${esc(cv[k])}</div></div>`
+      ).join("");
+      return `
+        <h2>Personal Space</h2>
+        <div class="controls noprint" style="margin-bottom:10px"><button class="btn" data-export="1">⬇️ Backup my data (JSON)</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Restore<input type="file" id="importfile" accept="application/json" style="display:none"></label><span class="count">Everything personal (statuses, favorites, notes, CV, scan progress) lives only in this browser - export regularly.</span></div>
+        <p class="sub">Your documents and personal tools — separate from the public opportunity tracker.</p>
+        <div class="card" style="margin-bottom:14px">
+          <div class="row-head"><b>CV</b>
+            <span class="noprint" style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap">
+              <button class="btn ${editing ? "dark" : ""}" data-cvsave="1">${editing ? "Save changes" : "✏️ Edit"}</button>
+              <button class="btn" data-cvcopy="1">📋 Copy as Markdown</button>
+              <button class="btn" data-cvprint="1">🖨️ Print / Save as PDF</button>
+            </span>
+          </div>
+          <div style="margin-top:12px">${secs}</div>
+        </div>
+        <div class="card noprint">
+          <b>⬆️ CV Upgrader — add a new experience</b>
+          <p class="meta" style="margin:4px 0 10px">Formats your entry and appends it to Work experience in the CV above.</p>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))">
+            <input type="text" id="x-role" placeholder="Role (e.g. Redakteur Praktikant)">
+            <input type="text" id="x-org" placeholder="Organisation (e.g. General-Anzeiger)">
+            <input type="text" id="x-period" placeholder="Period (e.g. 03/2027 – 06/2027)">
+          </div>
+          <textarea id="x-bullets" rows="3" placeholder="Key points, one per line (what you did, achieved, learned)" style="width:100%; margin-top:8px"></textarea>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn dark" data-cvadd="1">Add to CV</button>
+          </div>
+        </div>
+        <div class="card info noprint"><b>ℹ️ How the CV functions work</b>
+          <ul>
+            <li><b>CV Maker:</b> edits here are saved in this browser (localStorage), so they persist across visits.</li>
+            <li><b>CV Upgrader:</b> quick structured updates for new experiences.</li>
+            <li><b>Deep updates:</b> upload your real CV (PDF/Word) in the Vibe chat. Vibe optimizes it (wording, structure, impact bullets, tailored versions per sector) and embeds the result permanently.</li>
+            <li><b>Source of truth:</b> the saved master CV lives in your Praktikum &amp; Job Knowledge topic, so future conversations can always rebuild or tailor it.</li>
+          </ul>
+        </div>`;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="row-head"><h1>Praktikum &amp; Job</h1>
+          <nav class="nav" style="margin-left:auto">
+            <button data-page="home" class="${S.page === "home" ? "on" : ""}">🏠 Home</button>
+            <button data-page="opportunities" class="${S.page === "opportunities" ? "on" : ""}">🗂 Opportunities</button>
+            <button data-page="deadlines" class="${S.page === "deadlines" ? "on" : ""}">⏰ Deadlines</button>
+            <button data-page="personal" class="${S.page === "personal" ? "on" : ""}">👤 Personal Space</button>
+            <button data-page="sources" class="${S.page === "sources" ? "on" : ""}">📚 Sources</button>
+          </nav>
+        </div>
+        <p class="sub">Politics &amp; journalism · synced 3 Dec 2026 · statuses &amp; favorites persist in this browser${META.generatedAt ? " · dataset updated " + META.generatedAt : ""}</p>
+        ${S.page === "opportunities" ? opportunitiesHTML() : (S.page === "sources" ? sourcesHTML() : (S.page === "home" ? homeHTML() : (S.page === "deadlines" ? deadlinesHTML() : personalHTML())))}
+        ${S.detail ? detailModalHTML() : ""}`;
+      bind(app);
+    }
+
+    function deadlinesHTML() {
+      const all = rows().filter(r => dueOf(r));
+      const items = all.map(r => ({ r, d: dueOf(r), n: daysTo(dueOf(r)[0]) })).sort((a, b) => a.n - b.n);
+      const card = (x) => `<div class="card"><div class="row-head"><a href="${esc(x.r.url)}" target="_blank" rel="noreferrer">${esc(x.r.inst)}</a>${dueBadge(x.d)}<span class="badge">${esc(x.r.type)}</span><span class="loc">${esc(x.r.loc)}</span></div>
+        <div class="role">${esc(x.r.role)}</div>
+        <div class="meta">🗓 ${esc(x.d[0])} — ${esc(x.d[1])}</div></div>`;
+      return `
+        <h2>⏰ Deadline radar</h2>
+        <p class="sub" style="margin-bottom:8px">Known application windows, soonest first. Dates marked ~ are verified cycle estimates curated by Vibe and re-checked at each monthly update - always confirm on the institution's own page before applying.</p>
+        ${items.map(card).join("")}
+        <p class="sub" style="margin-top:10px">Everything else in the tracker is rolling intake - scan the Sources tab monthly for new posted windows.</p>`;
+    }
+
+    function detailModalHTML() {
+      const r = rows().find(x => key(x) === S.detail);
+      if (!r) return "";
+      const k = key(r), d = dueOf(r), s = stageOf(r), fav = !!S.favorites[k];
+      const field = (l, v) => `<div class="lbl">${esc(l)}</div><div class="val">${esc(v) || "—"}</div>`;
+      return `<div class="modalback" data-closemodal="1"><div class="modal" onclick="event.stopPropagation()">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <h3>${esc(r.inst)}</h3>
+          <button class="btn" data-closemodal="1">✕</button>
+        </div>
+        <div class="val" style="color:#334155;font-weight:600">${esc(r.role)}</div>
+        <div style="margin:8px 0 4px"><span class="badge">${esc(r.sector)}</span> <span class="badge">${esc(r.type)}</span> ${r.manual ? '<span class="badge manual">manual*</span>' : ""} ${d ? dueBadge(d) : ""}</div>
+        ${d ? `<div class="meta" style="margin-top:6px">⏰ ${esc(d[0])} — ${esc(d[1])}</div>` : ""}
+        <div class="lbl">Location</div><div class="val">${esc(r.loc)} · ${esc(r.region)}</div>
+        ${field("Deadline rhythm", r.rhythm)}
+        ${field("Languages", r.lang)}
+        ${field("Requirements / notes from research", r.req)}
+        <div class="lbl">Status</div>
+        <div class="row" style="flex-wrap:wrap">
+          <select data-set="${esc(k)}"><option value="">— set stage —</option>${CYCLE.map(c => `<option${c === s ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+          <button class="heart${fav ? " on" : ""}" data-fav="${esc(k)}" aria-label="Toggle favorite">${heartSvg}</button>
+          ${S.status[k] ? `<span class="age" title="${esc(new Date(S.status[k].at).toLocaleString())}">↻ ${fmtAge(S.status[k].at)}</span>` : ""}
+        </div>
+        <div class="lbl">My notes</div>
+        <textarea data-noteval="${esc(k)}" rows="3" placeholder="Contacts, deadlines, todos…" style="width:100%">${esc(S.notes[k] || "")}</textarea>
+        <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
+          <a class="btn dark" href="${esc(r.url)}" target="_blank" rel="noreferrer" style="text-decoration:none">Open opportunity page ↗</a>
+        </div>
+      </div></div>`;
+    }
+
+    function homeHTML() {
+      const all = rows();
+      const sectors = SECTORS.slice(1).map(s => ({ s, n: all.filter(r => r.sector === s).length }));
+      const favN = all.filter(r => S.favorites[key(r)]).length;
+      const mo = monthKey(), scanned = (S.scan[mo] || {});
+      const scanDone = SOURCES.filter(x => scanned[x[0]]).length;
+      const due = all.filter(r => dueOf(r)).map(r => ({ r, d: dueOf(r), n: daysTo(dueOf(r)[0]) })).sort((a, b) => a.n - b.n).slice(0, 4);
+      const started = all.filter(r => stageOf(r) !== "Not started").length;
+      return `
+        <h2>🏠 Home</h2>
+        <p class="sub" style="margin-bottom:12px">${all.length} opportunities tracked · ${started} in your pipeline · ${favN} favorites · scan progress ${scanDone}/${SOURCES.length} this month (${esc(mo)})</p>
+        <div class="controls noprint" style="margin-bottom:14px">
+          <button class="btn dark" data-page="opportunities">Browse opportunities</button>
+          <button class="btn" data-page="sources">📚 Sources scan</button>
+          <button class="btn" data-export="1">⬇️ Backup my data</button>
+          <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Restore<input type="file" id="importfile" accept="application/json" style="display:none"></label>
+        </div>
+        <h3 style="margin-bottom:6px">⏰ Next deadlines</h3>
+        ${due.length ? due.map(x => `<div class="card"><div class="row-head"><a href="${esc(x.r.url)}" target="_blank" rel="noreferrer">${esc(x.r.inst)}</a>${dueBadge(x.d)}<span class="loc">${esc(x.r.loc)}</span></div><div class="role">${esc(x.r.role)}</div><div class="meta">${esc(x.d[1])}</div></div>`).join("") : "<p class='empty'>No dated windows right now.</p>"}
+        <p class="sub noprint" style="margin-top:6px"><a href="#" data-page="deadlines" style="cursor:pointer">All deadlines →</a></p>
+        <h3 style="margin-bottom:6px">Sectors</h3>
+        <div class="controls noprint" style="flex-wrap:wrap">${sectors.map(x => `<button class="btn" data-sectorjump="${esc(x.s)}">${esc(x.s)} · ${x.n}</button>`).join("")}</div>
+        <h3 style="margin-top:14px;margin-bottom:6px">⭐ Top Opportunities</h3>
+        ${TOP3.filter(t => all.some(r => key(r) === t.key)).map(t => { const r = all.find(x => key(x) === t.key); return `<div class="card"><div class="row-head"><span>⭐</span><a href="${esc(r.url)}" target="_blank" rel="noreferrer">${esc(r.inst)}</a><span class="badge">${esc(r.sector)}</span></div><div class="role">${esc(r.role)}</div><div class="meta"><i>${esc(t.reason)}</i></div></div>`; }).join("")}`;
+    }
+
+    function exportData() {
+      const payload = { app: "praktikum-job", version: 2, exportedAt: new Date().toISOString(), status: S.status, favorites: S.favorites, custom: S.custom, cv: S.cv, scan: S.scan, notes: S.notes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "praktikum-job-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function importData(file) {
+      const rd = new FileReader();
+      rd.onload = () => { try {
+        const d = JSON.parse(rd.result);
+        if (!d || d.app !== "praktikum-job") { alert("Not a valid tracker backup file."); return; }
+        if (!confirm("Restore backup from " + (d.exportedAt || "unknown date") + "?\nCurrent statuses, favorites, notes, CV, scan progress and custom entries will be merged/overwritten.")) return;
+        ["status", "favorites", "notes", "scan", "custom", "cv"].forEach(f => { if (d[f]) S[f] = d[f]; });
+        save(); render(); alert("Backup restored.");
+      } catch (e) { alert("Could not read the file: " + e); } };
+      rd.readAsText(file);
+    }
+
+    const monthKey = () => new Date().toISOString().slice(0, 7);
+    function sourcesHTML() {
+      const mo = monthKey();
+      const scanned = S.scan[mo] || {};
+      const done = SOURCES.filter(s => scanned[s[0]]).length;
+      const monthly = SOURCES.filter(s => s[3] === "Monthly").length;
+      const moDone = SOURCES.filter(s => s[3] === "Monthly" && scanned[s[0]]).length;
+      const toggle = id => `<input type="checkbox" data-scan="${esc(id)}"${scanned[id] ? " checked" : ""}>`;
+      const list = SOURCES.map(s => `
+        <div class="card" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px">
+          <div style="padding-top:2px">${toggle(s[0])}</div>
+          <div style="flex:1">
+            <div style="font-weight:600">${esc(s[0])} <span class="count" style="margin-left:6px">${esc(s[3]) === "Monthly" ? "🔴 must-scan" : "⚪ every ~3 months"}</span></div>
+            <div style="color:#64748b;font-size:.82rem">${esc(s[1])}</div>
+            <div style="font-size:.86rem;margin-top:4px">${esc(s[4])}</div>
+            <a href="${esc(s[2])}" target="_blank" rel="noopener" style="font-size:.82rem">${esc(s[2])}</a>
+          </div>
+        </div>`).join("");
+      return `
+        <h2>📚 Sources — monthly scan list</h2>
+        <p class="sub" style="margin-bottom:8px">Job boards & portals for the monthly self-update. Work through the red ones every month; verify anything interesting on the institution's own site before it becomes an entry. Scan progress persists in this browser.</p>
+        <div class="controls noprint" style="margin-bottom:10px">
+          <span class="count">✅ ${done}/${SOURCES.length} scanned this month · ${moDone}/${monthly} of the must-scan sources done (${esc(mo)})</span>
+          <button class="btn" data-newmonth="1">🔄 Start new month</button>
+        </div>
+        ${list}`;
+    }
+
+    function bind(app) {
+      app.querySelectorAll("[data-page]").forEach(b => b.onclick = () => { S.page = b.dataset.page; render(); });
+      app.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+      app.querySelectorAll("[data-scan]").forEach(cb => cb.onclick = () => { const mo = monthKey(); S.scan[mo] = S.scan[mo] || {}; S.scan[mo][cb.dataset.scan] = cb.checked; save(); render(); });
+      const nm = app.querySelector("[data-newmonth]"); if (nm) nm.onclick = () => { if (!confirm("Clear this month's scan checklist and start fresh?")) return; const mo = monthKey(); S.scan[mo] = {}; save(); render(); };
+      app.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => { const k = b.dataset.fav; S.favorites[k] = !S.favorites[k]; if (!S.favorites[k]) delete S.favorites[k]; save(); render(); });
+      app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { const k = b.dataset.next, cur = (rows().find(r => key(r) === k) ? stageOf(rows().find(r => key(r) === k)) : 0); const nx = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length]; S.status[k] = { stage: nx, at: Date.now() }; save(); render(); });
+      app.querySelectorAll("[data-set]").forEach(sel => sel.onchange = () => { if (!sel.value) return; S.status[sel.dataset.set] = { stage: sel.value, at: Date.now() }; save(); render(); });
+      const q = app.querySelector("#q"); if (q) q.oninput = () => { S.q = q.value; const pos = q.selectionStart; render(); const nq = document.getElementById("q"); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } };
+      const rg = app.querySelector("#region"); if (rg) rg.onchange = () => { S.region = rg.value; render(); };
+      const sc = app.querySelector("#sector"); if (sc) sc.onchange = () => { S.sector = sc.value; render(); };
+      const ty = app.querySelector("#type"); if (ty) ty.onchange = () => { S.type = ty.value; render(); };
+      const lg = app.querySelector("#lang"); if (lg) lg.onchange = () => { S.lang = lg.value; render(); };
+      app.querySelectorAll("[data-note]").forEach(b => b.onclick = () => { S.noteOpen = S.noteOpen === b.dataset.note ? null : b.dataset.note; render(); });
+      app.querySelectorAll("[data-noteval]").forEach(t => t.oninput = () => { S.notes[t.dataset.noteval] = t.value; save(); const k2 = t.dataset.noteval; const pos = t.selectionStart; render(); const nt = app.querySelector(`[data-noteval="${CSS.escape ? CSS.escape(k2) : k2}"]`); if (nt) { nt.focus(); nt.setSelectionRange(pos, pos); } });
+      app.querySelectorAll("[data-sectorjump]").forEach(b => b.onclick = () => { S.sector = b.dataset.sectorjump; S.page = "opportunities"; render(); });
+      app.querySelectorAll(".card.clickable").forEach(c => c.onclick = (e) => { if (e.target.closest("button, a, select, textarea, input, label, .statusbox")) return; S.detail = c.dataset.open; S.noteOpen = null; render(); });
+      app.querySelectorAll(".modalback").forEach(m => m.onclick = () => { S.detail = null; render(); });
+      app.querySelectorAll("[data-closemodal]").forEach(b => b.onclick = (e) => { e.stopPropagation(); S.detail = null; render(); });
+      document.onkeydown = (e) => { if (e.key === "Escape" && S.detail) { S.detail = null; render(); } };
+      const ex = app.querySelector("[data-export]"); if (ex) ex.onclick = exportData;
+      const imp = app.querySelector("#importfile"); if (imp) imp.onchange = () => { if (imp.files && imp.files[0]) importData(imp.files[0]); };
+      const ta = app.querySelector("[data-toggleadd]"); if (ta) ta.onclick = () => { S.showAdd = !S.showAdd; render(); };
+      const closeB = app.querySelector("[data-close]"); if (closeB) closeB.onclick = () => { S.showAdd = false; render(); };
+      const addB = app.querySelector("[data-add]"); if (addB) addB.onclick = doAdd;
+      const reB = app.querySelector("[data-reset]"); if (reB) reB.onclick = () => { render(); };
+      const exB = app.querySelector("[data-extract]"); if (exB) exB.onclick = () => {
+        const f = formVals();
+        const prompt = "Add this opportunity to my Praktikum & Job tracker (React dashboard dataset, then sync spreadsheet and browser edition): " +
+          (f.url || "<LINK MISSING>") +
+          "\nI found it here. Open the page and fill every field: institution, role/programme, sector, type (apply my taxonomy: Internship always becomes Praktikum; judgment cases go to Other/Sonstiges; Certificate is available), location, region, languages, deadline rhythm, requirements." +
+          (f.inst ? "\nFor context, I think it is: " + f.inst + " — " + f.role : "");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(prompt).then(() => alert("Prompt copied — paste it in the chat and Vibe will open the page and add the fully-tagged opportunity.")).catch(() => alert(prompt));
+        else alert(prompt);
+      };
+      // CV
+      app.querySelectorAll("[data-cv]").forEach(t => t.oninput = () => { S.cv[t.dataset.cv] = t.value; save(); });
+      const cs = app.querySelector("[data-cvsave]"); if (cs) cs.onclick = () => { S.editCv = !S.editCv; save(); render(); };
+      const cc = app.querySelector("[data-cvcopy]"); if (cc) cc.onclick = () => {
+        const md = "# CV\n\n" + SECTIONS.map(([k, l]) => "## " + l.split(" (")[0] + "\n" + S.cv[k] + "\n").join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => alert("CV copied as Markdown to clipboard.")).catch(() => alert("Copy not available here — select the text manually."));
+        else alert("Copy not available here — select the text manually.");
+      };
+      const cp = app.querySelector("[data-cvprint]"); if (cp) cp.onclick = () => window.print();
+      const ca = app.querySelector("[data-cvadd]"); if (ca) ca.onclick = () => {
+        const g = id => (document.getElementById(id) || {}).value || "";
+        const role = g("x-role"), org = g("x-org"); if (!role || !org) { alert("Role and organisation are required."); return; }
+        const bullets = g("x-bullets").split("\n").filter(Boolean).map(b => "· " + b.trim()).join("\n");
+        const entry = "\n[" + (g("x-period") || "current") + "] " + role + " — " + org + (bullets ? "\n" + bullets : "");
+        S.cv.experience = S.cv.experience + "\n" + entry;
+        S.editCv = true; save(); render();
+      };
+    }
+
+    const formVals = () => ({ url: (document.getElementById("f-url") || {}).value || "", inst: (document.getElementById("f-inst") || {}).value || "", role: (document.getElementById("f-role") || {}).value || "", loc: (document.getElementById("f-loc") || {}).value || "", sector: (document.getElementById("f-sector") || {}).value || "", type: (document.getElementById("f-type") || {}).value || "", region: (document.getElementById("f-region") || {}).value || "", lang: (document.getElementById("f-lang") || {}).value || "", rhythm: (document.getElementById("f-rhythm") || {}).value || "Rolling", req: (document.getElementById("f-req") || {}).value || "" });
+
+    function doAdd() {
+      const f = formVals();
+      if (!f.inst || !f.role || !f.url) { alert("Link, institution and role are required."); return; }
+      const norm = x => (x || "").toLowerCase().replace(/[^a-z0-9äöüéèà ]/g, " ").replace(/\s+/g, " ").trim();
+      const dup = rows().find(r => (r.url && f.url && r.url.replace(/\/$/, "") === f.url.replace(/\/$/, "")) || (norm(r.inst) === norm(f.inst) && norm(r.role) === norm(f.role)));
+      if (dup && !confirm("Possible duplicate detected:\n\n" + dup.inst + " — " + dup.role + "\n\nAdd anyway?")) return;
+      S.custom.push({ ...f, manual: true });
+      save(); S.showAdd = false; render();
+      alert("Added and flagged as “manual”. Tip: tell Vibe in chat to review & sync it (AI control), then it is verified and stored permanently.");
+    }
+
+    (async () => {
+      try {
+        const res = await fetch("data.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        D = data.opportunities || []; SOURCES = data.sources || []; DUE = data.due || {}; TOP3 = data.top3 || []; META = data;
+      } catch (e) {
+        document.getElementById("app").innerHTML = "<h2>Could not load data.json</h2><p class='sub'>Make sure data.json sits next to index.html (on GitHub Pages: commit it to the repo). Details: " + e + "</p>";
+        return;
+      }
+      render();
+    })();
+    </script>
+  </body>
+</html>
